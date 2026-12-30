@@ -4,10 +4,8 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { usePageHero } from "@/components/standard-pages/PageHero";
 import PageCTA from "@/components/standard-pages/PageCTA";
-import type { FieldPhoto } from "@/lib/field-photos";
 
 /* ================= ICONS ================= */
-// ... (Keep all your existing icons: CloseIcon, ZoomIcon, ChevronLeftIcon, ChevronRightIcon) ...
 const CloseIcon = () => (
   <svg
     width="22"
@@ -69,7 +67,16 @@ const ChevronRightIcon = () => (
 );
 
 /* ================= TYPES ================= */
-export type GalleryImage = FieldPhoto;
+// Matches the public.gallery table shape:
+// id, src, alt, caption, category, aspect, display_order, published
+export type GalleryImage = {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string | null;
+  category: string;
+  aspect: number;
+};
 
 /* ================= PINTEREST GRID ================= */
 function usePinterestColumns(images: GalleryImage[], columnCount: number) {
@@ -138,6 +145,7 @@ function Lightbox({
   }, [onClose, onPrev, onNext]);
 
   const current = images[index];
+  if (!current) return null;
 
   return (
     <div
@@ -186,18 +194,22 @@ function Lightbox({
             src={current.src}
             alt={current.alt}
             width={1600}
-            height={Math.round(1600 / current.aspect)}
+            height={Math.round(1600 / (current.aspect || 1))}
             className="w-full h-auto max-h-[75vh] object-contain rounded-lg"
             priority
           />
         </div>
         <div className="mt-4 text-center max-w-2xl">
-          <div className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#8ec1ff] mb-1">
-            {current.category}
-          </div>
-          <div className="text-white text-[0.95rem] font-medium leading-snug">
-            {current.caption}
-          </div>
+          {current.category && (
+            <div className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#8ec1ff] mb-1">
+              {current.category}
+            </div>
+          )}
+          {current.caption && (
+            <div className="text-white text-[0.95rem] font-medium leading-snug">
+              {current.caption}
+            </div>
+          )}
           <div className="mt-2 text-white/50 text-[0.72rem] font-medium tabular-nums">
             {index + 1} / {images.length}
           </div>
@@ -212,7 +224,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   usePageHero({
-    image: "/fieldwork/01.jpeg",
+    image: "/fieldwork/01.jpeg", // see note below — make this DB-driven if you want zero hardcoded assets
     eyebrow: "About",
     title: "Photo Gallery",
     description:
@@ -223,7 +235,6 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
     ],
   });
 
-  /* ---------------- DERIVED DATA ---------------- */
   const columnCount = useColumnCount();
   const columns = usePinterestColumns(images, columnCount);
 
@@ -273,17 +284,20 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
               }}
             >
               {columns.map((col, colIdx) => (
-                <div key={colIdx} className="apee-gallery-column flex flex-col gap-3 md:gap-5">
+                <div
+                  key={colIdx}
+                  className="apee-gallery-column flex flex-col gap-3 md:gap-5"
+                >
                   {col.map((img) => {
                     const i = indexOf.get(img) ?? 0;
                     return (
                       <button
                         type="button"
-                        key={img.src + i}
+                        key={img.id}
                         onClick={() => openLightbox(i)}
                         className="apee-gallery-pin group relative w-full block overflow-hidden rounded-2xl border border-[#e6e9ef] shadow-[0_2px_12px_rgba(11,77,162,0.06)] hover:shadow-[0_16px_36px_rgba(11,77,162,0.18)] transition-all duration-300 hover:-translate-y-0.5 text-left"
                         aria-label={`View photo ${i + 1}: ${img.alt}`}
-                        style={{ aspectRatio: `${img.aspect}` }}
+                        style={{ aspectRatio: `${img.aspect || 1}` }}
                       >
                         <Image
                           src={img.src}
@@ -297,12 +311,16 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
                           <ZoomIcon />
                         </div>
                         <div className="apee-gallery-pin-caption absolute bottom-0 left-0 right-0 p-3 md:p-5 text-white translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                          <div className="apee-gallery-pin-category text-[0.6rem] md:text-[0.64rem] font-bold uppercase tracking-[0.14em] text-[#8ec1ff] mb-1 md:mb-1.5">
-                            {img.category}
-                          </div>
-                          <div className="text-[0.78rem] md:text-[0.86rem] font-semibold leading-snug line-clamp-2">
-                            {img.caption}
-                          </div>
+                          {img.category && (
+                            <div className="apee-gallery-pin-category text-[0.6rem] md:text-[0.64rem] font-bold uppercase tracking-[0.14em] text-[#8ec1ff] mb-1 md:mb-1.5">
+                              {img.category}
+                            </div>
+                          )}
+                          {img.caption && (
+                            <div className="text-[0.78rem] md:text-[0.86rem] font-semibold leading-snug line-clamp-2">
+                              {img.caption}
+                            </div>
+                          )}
                         </div>
                       </button>
                     );
@@ -311,8 +329,6 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
               ))}
             </div>
           )}
-
-          {/* ================= INFINITE SCROLL SENTINEL ================= */}
         </div>
       </section>
 

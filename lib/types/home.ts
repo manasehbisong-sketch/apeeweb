@@ -1,9 +1,11 @@
+// lib/types/home.ts
+
 export type HeroSlide = {
   id: string;
   eyebrow: string;
   title: string;
   description: string;
-  image: string;
+  image: string | null; // ← was `string`; DB can return null
   cta_label: string;
   cta_href: string;
   cta_secondary_label: string | null;
@@ -43,4 +45,20 @@ export type Article = {
   published_at: string | null;
   read_time: number | null;
   author: string | null;
+};
+
+export type ImpactAbout = {
+  id: string;
+  title: string;
+  description: string | null;
+  image: string | null;
+  highlights: string[] | null;
+};
+
+export type FinalCta = {
+  id: string;
+  title: string;
+  description: string | null;
+  cta_label: string | null;
+  cta_href: string | null;
 };

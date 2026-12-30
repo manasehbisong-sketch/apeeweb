@@ -128,7 +128,7 @@ export default function NewGalleryPage() {
 
     setDone(true);
     setTimeout(() => {
-      router.push("/admin/gallery");
+      router.push("/admin/about/gallery");
       router.refresh();
     }, 900);
   }

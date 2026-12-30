@@ -216,8 +216,7 @@ export default function DonatePage() {
     }).format(n);
 
   usePageHero({
-    image:
-      "/fieldwork/20.jpeg",
+    image: "/fieldwork/20.jpeg",
     eyebrow: "Support Our Work",
     title: "Give Peace a Chance",
     description:

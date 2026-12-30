@@ -179,8 +179,7 @@ export default function Staff({
   members: StaffMember[];
 }) {
   usePageHero({
-    image:
-      "/fieldwork/39.jpeg",
+    image: "/fieldwork/39.jpeg",
     eyebrow: "About",
     title: "Our Staff",
     description:

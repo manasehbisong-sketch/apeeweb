@@ -3,6 +3,7 @@
 import Staff from "@/components/standard-pages/Staff";
 import type { StaffMember } from "@/components/standard-pages/Staff";
 import { createClient } from "@/lib/supabase/server";
+import { isDisplayableCopy } from "@/lib/public-copy";
 
 export const revalidate = 60;
 
@@ -11,7 +12,7 @@ type StaffRow = {
   role: string;
   credentials: string | null;
   image: string | null;
-  tags: string[];
+  tags: string[]; // text[] NOT NULL default '{}'
   is_founder: boolean;
   display_order: number;
 };
@@ -30,11 +31,13 @@ async function getStaff(): Promise<{
     .order("name", { ascending: true });
 
   if (error) {
-    console.error("Error fetching staff:", error);
+    console.error("[staff] fetch error:", error);
     return { founder: null, members: [] };
   }
 
-  const rows = (data ?? []) as StaffRow[];
+  const rows = ((data ?? []) as StaffRow[]).filter(
+    (r) => isDisplayableCopy(r.name) && isDisplayableCopy(r.role),
+  );
 
   const map = (row: StaffRow): StaffMember => ({
     name: row.name,
@@ -44,10 +47,10 @@ async function getStaff(): Promise<{
     tags: row.tags.length ? row.tags : undefined,
   });
 
+  const founderRow = rows.find((r) => r.is_founder);
+
   return {
-    founder: rows.find((r) => r.is_founder)
-      ? map(rows.find((r) => r.is_founder)!)
-      : null,
+    founder: founderRow ? map(founderRow) : null,
     members: rows.filter((r) => !r.is_founder).map(map),
   };
 }

@@ -84,7 +84,7 @@ export default function LatestNews({ articles }: { articles: Article[] }) {
             }`}
           >
             <Link
-              href={`/resources/${featured.slug}`}
+              href={`/resources/blog/${featured.slug}`}
               className="group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-[2rem] bg-slate-900 shadow-xl lg:min-h-[500px]"
             >
               {/* Image */}
@@ -149,7 +149,7 @@ export default function LatestNews({ articles }: { articles: Article[] }) {
                 style={{ transitionDelay: `${200 + index * 150}ms` }}
               >
                 <Link
-                  href={`/resources/${article.slug}`}
+                  href={`/resources/blog/${article.slug}`}
                   className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:flex-row"
                 >
                   {/* Thumbnail */}
@@ -189,7 +189,6 @@ export default function LatestNews({ articles }: { articles: Article[] }) {
                 </Link>
               </div>
             ))}
-
           </div>
         </div>
       </div>
